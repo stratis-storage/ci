@@ -1,0 +1,29 @@
+# These executables are deliberately statically linked.
+addFilter(r"stratisd\..*: E: statically-linked-binary \/usr\/lib\/udev\/stratis-base32-decode")
+addFilter(r"stratisd\..*: E: statically-linked-binary \/usr\/lib\/udev\/stratis-str-cmp")
+
+# These executables are small utilities intended to be run by other programs.
+# They do not require man pages.
+addFilter(r"stratisd\..*: W: no-manual-page-for-binary stratis-decode-dm")
+addFilter(r"stratisd\..*: W: no-manual-page-for-binary stratis-predict-usage")
+
+# This is a stripped down CLI intended to be used when the D-Bus is
+# unavailable. It does not require a man page.
+addFilter(r"stratisd\..*: W: no-manual-page-for-binary stratis-min")
+
+# This is a false positive. The spec file makes the stratis-dumpmetadata tool
+# available via a hard link to the stratisd-tools binary and there is a man
+# page for that tool.
+addFilter(r"stratisd-tools\..*: W: no-manual-page-for-binary stratisd-tools")
+
+# Rust has difficulty generating position independent code on ppc64le for
+# statically linked executables.
+addFilter(r"stratisd\.ppc64le: W: position-independent-executable-suggested \/usr\/lib\/udev\/stratis-base32-decode")
+addFilter(r"stratisd\.ppc64le: W: position-independent-executable-suggested \/usr\/lib\/udev\/stratis-str-cmp")
+
+# A README will be added to the upstream package in a future release.
+addFilter(r"stratisd-dracut\..*: W: no-documentation")
+
+# This is due to a flaw in the upstream Makefile install target which is used
+# by %install and will be fixed in an upstream release.
+addFilter(r"stratisd-dracut\..*: E: non-executable-script /usr/lib/dracut/modules.d/50stratis/module-setup.sh 644 /usr/bin/bash")
