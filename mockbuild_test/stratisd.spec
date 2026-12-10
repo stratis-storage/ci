@@ -89,6 +89,7 @@ Requires:     stratisd
 %endif
 
 %build
+make LIBEXECDIR=%{_libexecdir} UNITEXECDIR=%{_systemd_util_dir} configure
 %{cargo_license -f engine,dbus_enabled,min,systemd_compat,extras,udev_scripts} > LICENSE.dependencies
 %{__cargo} build %{?__cargo_common_opts} --release --bin=stratisd
 %{__cargo} build %{?__cargo_common_opts} --release --bin=stratis-min --bin=stratisd-min --no-default-features --features engine,min,systemd_compat
