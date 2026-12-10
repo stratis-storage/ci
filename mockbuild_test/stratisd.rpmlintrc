@@ -23,7 +23,3 @@ addFilter(r"stratisd\.ppc64le: W: position-independent-executable-suggested \/us
 
 # A README will be added to the upstream package in a future release.
 addFilter(r"stratisd-dracut\..*: W: no-documentation")
-
-# This is due to a flaw in the upstream Makefile install target which is used
-# by %install and will be fixed in an upstream release.
-addFilter(r"stratisd-dracut\..*: E: non-executable-script /usr/lib/dracut/modules.d/50stratis/module-setup.sh 644 /usr/bin/bash")
