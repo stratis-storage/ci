@@ -11,6 +11,7 @@ Source0:        %{url}/archive/v%{version}/%{name}-%{version}.tar.gz
 %global _local_file_attrs stratisd
 %global __stratisd_path     ^%{_bindir}/stratis$
 %global __stratisd_recommends %{_builddir}/find-recommends-stratisd
+%global __stratisd_requires %{_builddir}/find-requires-stratisd
 
 BuildRequires:  python3-devel
 BuildRequires:  %{_bindir}/a2x
@@ -28,6 +29,7 @@ Stratis-cli test build.  This package should not be used in production
 %autosetup
 
 SUFFICIENT_STRATISD=$(%{__python3} -c "ns = {}; exec(open('src/stratis_cli/_version.py').read(), ns); print(ns['__sufficient_stratisd_version__'])")
+MINIMUM_STRATISD=$(%{__python3} -c "ns = {}; exec(open('src/stratis_cli/_version.py').read(), ns); print(ns['__minimum_stratisd_version__'])")
 
 cat > %{_builddir}/find-recommends-stratisd <<FIND_RECOMMENDS_EOF
 #!/bin/sh
@@ -35,6 +37,13 @@ cat >/dev/null # discard the filepaths rpm supplies on stdin
 echo "(stratisd >= ${SUFFICIENT_STRATISD} with stratisd < 4.0.0)"
 FIND_RECOMMENDS_EOF
 chmod +x %{_builddir}/find-recommends-stratisd
+
+cat > %{_builddir}/find-requires-stratisd <<FIND_REQUIRES_EOF
+#!/bin/sh
+cat >/dev/null # discard the filepaths rpm supplies on stdin
+echo "(stratisd >= ${MINIMUM_STRATISD} with stratisd < 4.0.0)"
+FIND_REQUIRES_EOF
+chmod +x %{_builddir}/find-requires-stratisd
 
 %generate_buildrequires
 %pyproject_buildrequires
