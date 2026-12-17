@@ -7,11 +7,14 @@ License:        Apache-2.0
 URL:            https://github.com/stratis-storage/stratis-cli
 Source0:        %{url}/archive/v%{version}/%{name}-%{version}.tar.gz
 
+# Define plugin attributes for discovering stratisd version requirement
+%global _local_file_attrs stratisd
+%global __stratisd_path     ^%{_bindir}/stratis$
+%global __stratisd_recommends %{_builddir}/find-recommends-stratisd
+%global __stratisd_requires %{_builddir}/find-requires-stratisd
+
 BuildRequires:  python3-devel
 BuildRequires:  %{_bindir}/a2x
-
-# Require the version of stratisd that supports a compatible D-Bus interface
-Requires:       (stratisd >= VS with stratisd < 4.0.0)
 
 # Exclude the same arches for stratis-cli as are excluded for stratisd
 %if 0%{?rhel}
@@ -24,6 +27,23 @@ Stratis-cli test build.  This package should not be used in production
 
 %prep
 %autosetup
+
+SUFFICIENT_STRATISD=$(%{__python3} -c "ns = {}; exec(open('src/stratis_cli/_version.py').read(), ns); print(ns['__sufficient_stratisd_version__'])")
+MINIMUM_STRATISD=$(%{__python3} -c "ns = {}; exec(open('src/stratis_cli/_version.py').read(), ns); print(ns['__minimum_stratisd_version__'])")
+
+cat > %{_builddir}/find-recommends-stratisd <<FIND_RECOMMENDS_EOF
+#!/bin/sh
+cat >/dev/null # discard the filepaths rpm supplies on stdin
+echo "(stratisd >= ${SUFFICIENT_STRATISD} with stratisd < 4.0.0)"
+FIND_RECOMMENDS_EOF
+chmod +x %{_builddir}/find-recommends-stratisd
+
+cat > %{_builddir}/find-requires-stratisd <<FIND_REQUIRES_EOF
+#!/bin/sh
+cat >/dev/null # discard the filepaths rpm supplies on stdin
+echo "(stratisd >= ${MINIMUM_STRATISD} with stratisd < 4.0.0)"
+FIND_REQUIRES_EOF
+chmod +x %{_builddir}/find-requires-stratisd
 
 %generate_buildrequires
 %pyproject_buildrequires
